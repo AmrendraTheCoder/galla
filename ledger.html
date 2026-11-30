@@ -423,7 +423,7 @@
   };
   $('reset').onclick = () => { if (confirm('Saara hisaab mita dein?')) { S = fresh(); save(); render(); $('say').textContent = 'नया खाता तैयार है।'; } };
 
-  window.galla = { understand, respond, state: () => S }; // for testing
+  window.galla = { understand, respond, handle, state: () => S }; // for testing and demo recording
   render();
   $('say').textContent = S.phase === 'play' && !todays().length
     ? 'नमस्ते! मैच शुरू करें। बोलिए: रमेश को 200 का उधार।' : 'आगे की एंट्री बोलिए।';
