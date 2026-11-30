@@ -4,6 +4,8 @@ A voice-first khata (credit ledger) for India's kirana shops, built for the **In
 
 Kirana shopkeepers give udhaar all day and track it in a paper bahi or in memory. Entries get skipped in rush hours, so the cash in the galla (drawer) does not match at night and nobody is sure who owes what. Galla lets the shopkeeper do the books by speaking, in Hindi or Hinglish, while their hands stay on the counter.
 
+**Live:** <https://amrendrathecoder.github.io/galla/> (open in Chrome) · Ledger: <https://amrendrathecoder.github.io/galla/ledger.html> · Pitch deck: [`pitch/Galla-pitch-deck.pdf`](pitch/Galla-pitch-deck.pdf)
+
 ## What is in this repo
 
 | Page | What it is |
