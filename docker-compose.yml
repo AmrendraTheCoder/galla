@@ -1,0 +1,6 @@
+# Start with:  docker compose up --build   then open http://localhost:8080 in Chrome
+services:
+  galla:
+    build: .
+    ports:
+      - "8080:80"

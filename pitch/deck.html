@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Galla — pitch deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #f4f1ea; color: #1d2a22;
+    font: 24px/1.42 system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  section { width: 1280px; height: 720px; padding: 60px 76px 50px; position: relative; overflow: hidden;
+    page-break-after: always; break-after: page; background: #f4f1ea; }
+  section.dark { background: #14532d; color: #f3f7f1; }
+  .kicker { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #1f7a45; font-weight: 700; margin-bottom: 10px; }
+  .dark .kicker { color: #a7dbb8; }
+  h1 { font-size: 78px; line-height: 1.02; margin: 0 0 18px; letter-spacing: -.02em; }
+  h2 { font-size: 42px; line-height: 1.12; margin: 0 0 24px; letter-spacing: -.01em; max-width: 1000px; }
+  p { margin: 0 0 14px; max-width: 1020px; }
+  .lead { font-size: 29px; max-width: 980px; }
+  ul, ol { margin: 0; padding-left: 28px; max-width: 1060px; } li { margin-bottom: 11px; }
+  b { font-weight: 700; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card { background: #fffdf8; border: 1px solid #e2dccd; border-radius: 16px; padding: 22px 24px; font-size: 21px; }
+  .card h3 { margin: 0 0 8px; font-size: 23px; color: #14532d; }
+  .card ul { padding-left: 22px; } .card li { margin-bottom: 7px; }
+  .say { font-style: italic; color: #14532d; }
+  .num { font-size: 50px; font-weight: 800; color: #14532d; line-height: 1; display: block; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+  .foot { position: absolute; left: 76px; right: 76px; bottom: 26px; font-size: 14px; color: #6b766f; display: flex; justify-content: space-between; }
+  .dark .foot { color: #a7dbb8; }
+  table { border-collapse: collapse; width: 100%; font-size: 21px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #e2dccd; vertical-align: top; }
+  th { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #6b766f; }
+</style>
+</head>
+<body>
+
+<section class="dark">
+  <div class="kicker">India Runs on Voice · Theme: Small business</div>
+  <h1>Galla</h1>
+  <p class="lead">A voice-first khata for India's kirana shops. The shopkeeper speaks every udhaar, sale and payment while serving customers, and wins the day when the cash drawer matches the books.</p>
+  <p class="lead" style="margin-top:26px">“Ramesh ko 200 ka udhaar.” &nbsp;·&nbsp; “Galla band.” &nbsp;·&nbsp; “Galla sahi mila!”</p>
+  <div class="foot"><span>Bolo, aur hisaab jeeto</span><span>1</span></div>
+</section>
+
+<section>
+  <div class="kicker">The problem</div>
+  <h2>Udhaar runs the kirana shop, and nobody is sure of the numbers.</h2>
+  <ul>
+    <li>A kirana shopkeeper gives credit (udhaar) to regular households many times a day and tracks it in a paper bahi or in memory.</li>
+    <li>Writing an entry means stopping mid-sale. In rush hours entries get skipped.</li>
+    <li>At closing, the cash in the galla (drawer) does not match the day's sales, and there is no quick way to find what was missed.</li>
+    <li>At month-end, collecting udhaar becomes an argument over who owes what. Asking for money face to face is awkward, so dues pile up.</li>
+    <li>Ledger apps exist, but typing each entry on a phone during a sale is a chore, so many shopkeepers go back to the notebook.</li>
+  </ul>
+  <div class="foot"><span>Galla</span><span>2</span></div>
+</section>
+
+<section>
+  <div class="kicker">Our users</div>
+  <h2>The owner who runs the counter alone.</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li><b>Who:</b> owners of small neighbourhood kirana shops in Hindi-speaking tier-2 and tier-3 towns.</li>
+        <li><b>How they speak:</b> Hindi and Hinglish, with Bhojpuri, Awadhi and Punjabi accents, mixing in English words such as “packet” and “total”.</li>
+        <li><b>Their constraint:</b> hands are weighing, packing and taking cash; eyes are on the customer. Many are more comfortable speaking than typing.</li>
+        <li><b>Also served:</b> the households who buy on credit, who can hear their balance and get a polite reminder.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Why this user first</h3>
+      <ul>
+        <li>The pain happens with every credit sale, so the habit can form within days.</li>
+        <li>India has over ten million kirana stores by commonly cited estimates, most of them owner-run.</li>
+        <li>One shopkeeper brings dozens of credit customers with them.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Galla</span><span>3</span></div>
+</section>
+
+<section>
+  <div class="kicker">The product</div>
+  <h2>Bookkeeping becomes a daily match the shopkeeper wants to win.</h2>
+  <ol>
+    <li><b>Speak each entry.</b> <span class="say">“Ramesh ko 200 ka udhaar.” “500 ki bikri.” “Sunita ne 300 diye.”</span> Galla repeats the amount and the new balance aloud. Each entry scores runs.</li>
+    <li><b>Ask anything.</b> <span class="say">“Ramesh ka kitna baaki?”</span> The answer is spoken.</li>
+    <li><b>Close the day.</b> <span class="say">“Galla band.”</span> Galla says how much cash should be in the drawer. The shopkeeper counts and speaks the real amount.</li>
+    <li><b>Win or review.</b> A match wins the day. A mismatch starts a spoken review that asks what was missed; naming the entry saves the day.</li>
+    <li><b>Build a record.</b> Winning streaks build a Bahi score, a record of clean books the shopkeeper can show a lender. Customers who repay build a bharosa count.</li>
+  </ol>
+  <div class="foot"><span>Galla</span><span>4</span></div>
+</section>
+
+<section>
+  <div class="kicker">What we built</div>
+  <h2>Two working pages, no login, no API keys.</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>Galla Ledger — the shopkeeper's tool</h3>
+      <ul>
+        <li>Voice entries for udhaar, payments, cash sales and expenses.</li>
+        <li>Per-customer khata with spoken balances.</li>
+        <li>Nightly cash tally, mismatch review, streak and Bahi score.</li>
+        <li>Pre-filled WhatsApp reminder for each customer who owes money.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Galla Bazaar — the 3D voice world</h3>
+      <ul>
+        <li>A walkable mohalla street with kirana, sabzi and chai stalls.</li>
+        <li>Each stall has a voice shopkeeper: order, ask prices, bargain, take udhaar, pay.</li>
+        <li>A shopping list and ₹150 budget turn it into a game with three stars.</li>
+        <li>Shows the customer side and lets anyone practise voice commerce.</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:22px">Both understand Hindi and Hinglish, in Devanagari or Latin script, and every step also works by typing or tapping when the microphone is unavailable.</p>
+  <div class="foot"><span>Galla</span><span>5</span></div>
+</section>
+
+<section>
+  <div class="kicker">Why voice comes first</div>
+  <h2>Without voice, this product cannot be used at all.</h2>
+  <div class="cols3">
+    <div class="card"><h3>Hands are busy</h3>The shopkeeper is weighing, packing and giving change. Speaking is the only input that does not interrupt the sale.</div>
+    <div class="card"><h3>Speaking beats typing</h3>Names, amounts and items in Hindi are slow to type and quick to say. Nothing has to be learned: the shopkeeper says what they would say anyway.</div>
+    <div class="card"><h3>The reply is spoken too</h3>Balances, the expected cash, the review questions and the day's result are all read aloud. The phone can stay on the counter, screen untouched.</div>
+  </div>
+  <p style="margin-top:24px"><b>When speech goes wrong:</b> Galla repeats every amount, asks “sahi hai?” before acting when it is unsure, ignores stray background words, and undoes the last entry on “galat”.</p>
+  <div class="foot"><span>Galla</span><span>6</span></div>
+</section>
+
+<section>
+  <div class="kicker">What it depends on</div>
+  <h2>Honest about the stack, and what must change for production.</h2>
+  <table>
+    <tr><th style="width:24%">Part</th><th style="width:36%">Today (prototype)</th><th>For launch</th></tr>
+    <tr><td>Speech to text</td><td>Chrome's Web Speech API in Hindi. Needs Chrome or Edge and an internet connection.</td><td>An Indic speech model that handles accents, noise and more languages on low-cost Android phones.</td></tr>
+    <tr><td>Understanding</td><td>A rule-based parser in the page for entries, items, quantities and commands.</td><td>Keep rules for money actions; add a language model for open-ended phrasing.</td></tr>
+    <tr><td>Speech out</td><td>The browser's built-in Hindi voice.</td><td>A warmer Indic voice, cached for common replies.</td></tr>
+    <tr><td>Data</td><td>Stored in the browser on one device. No backend.</td><td>Phone-number account with encrypted sync and backup.</td></tr>
+    <tr><td>Reminders</td><td>Opens WhatsApp with a pre-filled text.</td><td>WhatsApp Business API sending a voice note.</td></tr>
+  </table>
+  <div class="foot"><span>Galla</span><span>7</span></div>
+</section>
+
+<section>
+  <div class="kicker">Impact</div>
+  <h2>How we would know it worked: a 100-shop, 60-day pilot.</h2>
+  <div class="cols3">
+    <div class="card"><span class="num">60%</span>of shops still logging by voice on at least 5 days a week at day 60.</div>
+    <div class="card"><span class="num">70%</span>of days where the closing cash matches the books within ₹10, by week 4.</div>
+    <div class="card"><span class="num">−25%</span>udhaar that is overdue by more than 30 days, against the week-1 baseline.</div>
+  </div>
+  <p style="margin-top:24px">We also track that at least <b>90% of spoken entries</b> are logged correctly without a retry. These are targets we set for the pilot, not results we have measured yet.</p>
+  <div class="foot"><span>Galla</span><span>8</span></div>
+</section>
+
+<section>
+  <div class="kicker">Launch plan</div>
+  <h2>One town first, then one language at a time.</h2>
+  <ol>
+    <li><b>Weeks 1–2: field test.</b> Sit in 10 shops in one Hindi-speaking town. Record where recognition fails on real names, accents and shop noise, and fix those first.</li>
+    <li><b>Weeks 3–6: Android app.</b> Replace browser speech with an Indic speech model, add phone-number accounts and backup.</li>
+    <li><b>Months 2–4: 100-shop pilot.</b> Recruit through local wholesalers and distributors, who already visit every shop weekly. Measure the three targets.</li>
+    <li><b>Month 5 onward: expand.</b> Add WhatsApp voice-note reminders, then Bhojpuri, Marathi and Tamil. Offer the Bahi score to lenders as a way to assess shopkeepers who have no formal records.</li>
+  </ol>
+  <p style="margin-top:16px"><b>How it pays for itself:</b> free for the shopkeeper; revenue from lenders and distributors who want reliable shop-level records, with the shopkeeper's consent.</p>
+  <div class="foot"><span>Galla</span><span>9</span></div>
+</section>
+
+<section class="dark">
+  <div class="kicker">The main risk, and the ask</div>
+  <h2>One wrong amount in a money ledger destroys trust faster than ten right ones build it.</h2>
+  <ul>
+    <li><b>Risk 1: mishearing</b> in a noisy shop with regional accents and mixed Hindi-English. Our answer: speak every amount back, confirm when unsure, undo on “galat”, and keep a visible history.</li>
+    <li><b>Risk 2: the game wears off.</b> If streaks stop motivating after week one, the nightly cash tally must be valuable on its own. The pilot measures exactly that.</li>
+    <li><b>Limit today:</b> a browser prototype on one device, in Hindi and Hinglish only.</li>
+  </ul>
+  <p class="lead" style="margin-top:26px">We want to take Galla from a working prototype to 100 real counters.</p>
+  <div class="foot"><span>Galla — bolo, aur hisaab jeeto</span><span>10</span></div>
+</section>
+
+</body>
+</html>

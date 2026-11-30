@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galla — bolo aur hisaab jeeto</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --card: #fffdf8; --ink: #1d2a22; --muted: #6b766f;
+    --green: #14532d; --green-2: #1f7a45; --line: #e2dccd;
+    --win: #1f7a45; --loss: #b3261e; --amber: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: 16px 14px 48px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 22px 0 8px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .top small { color: var(--muted); }
+  .board { background: var(--green); color: #f3f7f1; border-radius: 16px; padding: 16px; margin-top: 12px; }
+  .board .row { display: flex; justify-content: space-between; gap: 8px; }
+  .stat b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .stat span { font-size: 12px; opacity: .8; }
+  .series { margin-top: 12px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 12px; }
+  #series { display: inline-flex; gap: 4px; }
+  .dot { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 11px; }
+  .dot.W { background: #d6f2df; color: var(--win); } .dot.L { background: #f7d9d6; color: var(--loss); }
+  .say { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin-top: 12px; min-height: 76px; }
+  .say .who { font-size: 12px; color: var(--muted); }
+  .say p { margin: 4px 0 0; font-size: 18px; }
+  .heard { margin-top: 8px; font-size: 13px; color: var(--muted); min-height: 18px; }
+  .mic-wrap { display: flex; flex-direction: column; align-items: center; margin: 18px 0 6px; }
+  #mic { width: 96px; height: 96px; border-radius: 50%; border: 0; background: var(--green-2); color: #fff;
+    font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 18px rgba(20,83,45,.3); }
+  #mic.on { background: var(--loss); animation: pulse 1.4s infinite; }
+  #mic:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #f0b429; outline-offset: 2px; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 14px rgba(179,38,30,.12); } }
+  @media (prefers-reduced-motion: reduce) { #mic.on { animation: none; } }
+  .mic-note { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; }
+  form { display: flex; gap: 8px; margin-top: 10px; }
+  input[type=text] { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font: inherit; }
+  button.btn { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); font: inherit; cursor: pointer; color: var(--ink); }
+  button.btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip { font-size: 13px; padding: 6px 10px; border-radius: 999px; border: 1px dashed #c9c1ac; background: transparent; cursor: pointer; color: var(--ink); }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li.item { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
+    display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  li.item .sub { font-size: 12px; color: var(--muted); }
+  .amt { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+  .tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; margin-right: 6px; font-weight: 600; }
+  .tag.udhaar { background: #fdecc8; color: var(--amber); } .tag.payment { background: #d6f2df; color: var(--win); }
+  .tag.sale { background: #e3e8f5; color: #2b3f7a; } .tag.expense { background: #f7d9d6; color: var(--loss); }
+  .tag.correction { background: #ece7da; color: var(--muted); }
+  .empty { color: var(--muted); font-size: 14px; padding: 6px 2px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 22px; }
+  a.wa { font-size: 12px; color: var(--green-2); }
+  select { font: inherit; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>🏏 Galla</h1>
+    <small>Bolo, aur hisaab jeeto · <a href="./index.html" style="color:inherit">3D Bazaar →</a></small>
+  </div>
+
+  <section class="board" aria-label="Scoreboard">
+    <div class="row">
+      <div class="stat"><b id="runs">0</b><span>Runs (aaj ki entries)</span></div>
+      <div class="stat"><b id="streak">0</b><span>Din lagatar jeete</span></div>
+      <div class="stat"><b id="bahi">–</b><span>Bahi score</span></div>
+    </div>
+    <div class="series"><span id="dayLabel">Din 1</span><span id="series"></span></div>
+  </section>
+
+  <section class="say" aria-live="polite">
+    <div class="who">Galla bol raha hai</div>
+    <p id="say"></p>
+    <div class="heard" id="heard"></div>
+  </section>
+
+  <div class="mic-wrap">
+    <button id="mic" aria-pressed="false">🎙 Bolo</button>
+    <div class="mic-note" id="micNote"></div>
+  </div>
+
+  <form id="typeForm">
+    <input type="text" id="typed" autocomplete="off" aria-label="Jo bolna hai woh type karein"
+           placeholder="Ya type karein: Ramesh ko 200 ka udhaar">
+    <button class="btn primary" type="submit">Bhejo</button>
+  </form>
+  <div class="chips" id="chips"></div>
+
+  <h2>Aaj ki innings</h2>
+  <ul id="entries"></ul>
+
+  <h2>Khata — kiska kitna baaki</h2>
+  <ul id="khata"></ul>
+
+  <div class="tools">
+    <button class="btn" id="newDay" hidden>Naya din shuru karo</button>
+    <label style="font-size:13px;color:var(--muted)">Sunne ki bhasha
+      <select id="lang"><option value="hi-IN">Hindi</option><option value="en-IN">Hinglish (English)</option></select>
+    </label>
+    <button class="btn" id="reset">Sab mitao</button>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const KEY = 'galla.v1';
+  const TOLERANCE = 5; // rupees of slack when the counted cash is compared
+
+  // ---------- state ----------
+  const fresh = () => ({ day: 1, phase: 'play', opening: 0, entries: [], results: [], pendingActual: null });
+  let S;
+  try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { S = fresh(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }; // storage can be blocked in previews
+  const rupee = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const RUNS = { udhaar: 2, payment: 4, sale: 1, expense: 1 };
+
+  const todays = () => S.entries.filter(e => e.day === S.day);
+  const expectedCash = () => todays().reduce((c, e) =>
+    e.type === 'sale' || e.type === 'payment' ? c + e.amount : e.type === 'expense' || e.type === 'correction' ? c - e.amount : c, S.opening);
+  function khata() {
+    const m = new Map();
+    for (const e of S.entries) {
+      if (!e.name) continue;
+      const k = e.name.toLowerCase();
+      const c = m.get(k) || { name: e.name, balance: 0, repaid: 0 };
+      if (e.type === 'udhaar') c.balance += e.amount;
+      if (e.type === 'payment') { c.balance -= e.amount; c.repaid++; }
+      m.set(k, c);
+    }
+    return [...m.values()];
+  }
+  function streak() { let n = 0; for (let i = S.results.length - 1; i >= 0 && S.results[i].win; i--) n++; return n; }
+  function bahi() {
+    const last = S.results.slice(-30);
+    return last.length ? Math.round(100 * last.filter(r => r.win).length / last.length) : null;
+  }
+
+  // ---------- understanding what was said ----------
+  const DEV_DIGITS = '०१२३४५६७८९';
+  const UNITS = { ek:1, do:2, teen:3, char:4, chaar:4, paanch:5, panch:5, chhe:6, che:6, saat:7, aath:8, nau:9, das:10,
+    bees:20, pachees:25, tees:30, chalis:40, pachas:50, saath:60, sattar:70, pachhattar:75, assi:80, nabbe:90,
+    dedh:1.5, dhai:2.5, adhai:2.5,
+    'एक':1,'दो':2,'तीन':3,'चार':4,'पांच':5,'पाँच':5,'छह':6,'छः':6,'सात':7,'आठ':8,'नौ':9,'दस':10,'बीस':20,'पच्चीस':25,
+    'तीस':30,'चालीस':40,'पचास':50,'साठ':60,'सत्तर':70,'पचहत्तर':75,'अस्सी':80,'नब्बे':90,'डेढ़':1.5,'ढाई':2.5 };
+  const MULT = { sau:100, so:100, hazaar:1000, hazar:1000, hajar:1000, 'सौ':100, 'हजार':1000, 'हज़ार':1000 };
+
+  function normalise(raw) {
+    return (' ' + raw.toLowerCase()
+      .replace(/[०-९]/g, d => DEV_DIGITS.indexOf(d))
+      .replace(/(\d),(?=\d)/g, '$1')
+      .replace(/₹|rs\.?(?=\s|\d)|rupaye|rupaiye|rupye|rupees|rupee|रुपये|रुपए|रुपया|रूपये/g, ' ')
+      .replace(/[.,!?;:।"']/g, ' ')
+      .replace(/\s+/g, ' ').trim() + ' ');
+  }
+  function amountOf(t) {
+    const nums = (t.match(/\d+(\.\d+)?/g) || []).map(Number);
+    if (nums.length) return Math.max(...nums);
+    const toks = t.trim().split(' ');
+    let total = 0, found = false;
+    for (let i = 0; i < toks.length; i++) {
+      const u = UNITS[toks[i]], nextMult = MULT[toks[i + 1]];
+      if (MULT[toks[i]] && !(UNITS[toks[i - 1]] !== undefined)) { total += MULT[toks[i]]; found = true; }
+      else if (u !== undefined && nextMult) { total += u * nextMult; found = true; i++; }
+      else if (u !== undefined && u >= 10) { total += u; found = true; }
+    }
+    return found ? total : null;
+  }
+  const hasAny = (t, list) => list.some(w => t.includes(' ' + w + ' '));
+  const STOP = new Set(['aaj','abhi','ji','bhai','aur','haan','ha','to','आज','अभी','जी','और','हां','तो']);
+  function nameBefore(t, markers) {
+    for (const mk of markers) {
+      const i = t.indexOf(' ' + mk + ' ');
+      if (i > 0) {
+        const words = t.slice(0, i).trim().split(' ').filter(w => w && !STOP.has(w) && !/\d/.test(w)).slice(-2);
+        if (words.length) return words.map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+      }
+    }
+    return null;
+  }
+
+  const W = {
+    undo: ['galat','hatao','undo','cancel','गलत','हटाओ','हटा'],
+    close: ['galla band','gulla band','din khatam','match khatam','dukaan band','dukan band','गल्ला बंद','दिन खत्म','दुकान बंद','मैच खत्म'],
+    giveup: ['pata nahi','pata nahin','chhodo','chodo','rehne do','पता नहीं','छोड़ो','रहने दो'],
+    askAll: ['kiska','sabka','kis kis','किसका','सबका','किस किस'],
+    askOne: ['kitna','hisaab','hisab','baaki','baki','कितना','हिसाब','बाकी'],
+    opening: ['opening','shuru','shuruaat','ओपनिंग','शुरू','शुरुआत'],
+    expense: ['kharcha','kharch','expense','खर्चा','खर्च'],
+    paid: ['diye','diya','diye hain','jama','chukaya','chukaye','wapas','lautaye','दिए','दिया','दिये','जमा','चुकाया','चुकाए','वापस','लौटाए'],
+    udhaar: ['udhaar','udhar','udhari','khata','khate','credit','उधार','उधारी','खाता','खाते'],
+    sale: ['bikri','sale','cash','nakad','becha','बिक्री','नकद','कैश','बेचा','सेल'],
+  };
+
+  function understand(raw) {
+    const t = normalise(raw), amount = amountOf(t);
+    if (hasAny(t, W.undo)) return { intent: 'undo' };
+    if (hasAny(t, W.close)) return { intent: 'close' };
+    if (hasAny(t, W.giveup)) return { intent: 'giveup' };
+    if (hasAny(t, W.askOne) && amount === null) {
+      if (hasAny(t, W.askAll)) return { intent: 'askAll' };
+      const name = nameBefore(t, ['ka','ki','ke','का','की','के']);
+      return name ? { intent: 'askOne', name } : { intent: 'askAll' };
+    }
+    if (amount === null) return { intent: 'unknown' };
+    if (hasAny(t, W.opening)) return { intent: 'opening', amount };
+    if (hasAny(t, W.expense)) return { intent: 'entry', type: 'expense', amount };
+    const payer = nameBefore(t, ['ne','ने']);
+    if (payer && (hasAny(t, W.paid) || !hasAny(t, W.udhaar))) return { intent: 'entry', type: 'payment', amount, name: payer };
+    if (hasAny(t, W.udhaar)) {
+      const name = nameBefore(t, ['ko','को','ke khate','के खाते','ka udhaar','का उधार']);
+      return name ? { intent: 'entry', type: 'udhaar', amount, name } : { intent: 'needName', amount };
+    }
+    if (hasAny(t, W.sale)) return { intent: 'entry', type: 'sale', amount };
+    return { intent: 'number', amount };
+  }
+
+  // ---------- the game ----------
+  function addEntry(u) {
+    S.entries.push({ day: S.day, type: u.type, amount: u.amount, name: u.name || null, at: Date.now() });
+  }
+  function entryLine(u) {
+    if (u.type === 'udhaar') {
+      const bal = khata().find(c => c.name.toLowerCase() === u.name.toLowerCase()).balance;
+      return `${u.name} के खाते में ${u.amount} रुपये उधार। कुल बाकी ${bal}। दो रन!`;
+    }
+    if (u.type === 'payment') {
+      const bal = khata().find(c => c.name.toLowerCase() === u.name.toLowerCase()).balance;
+      return `चौका! ${u.name} ने ${u.amount} रुपये दिए। ` + (bal > 0 ? `अब ${bal} बाकी।` : bal < 0 ? `${-bal} रुपये जमा हैं।` : 'खाता साफ़।');
+    }
+    if (u.type === 'sale') return `${u.amount} की नकद बिक्री। एक रन।`;
+    return `${u.amount} का खर्चा लिखा। एक रन।`;
+  }
+
+  function finishDay(win, actual) {
+    S.results.push({ day: S.day, win, expected: expectedCash(), actual, runs: runsToday() });
+    S.phase = 'done'; S.pendingActual = actual;
+    const st = streak();
+    return win
+      ? `गल्ला सही मिला! आज ${todays().filter(e => e.type !== 'correction').length} एंट्री, ${runsToday()} रन। लगातार ${st} दिन की जीत।`
+      : `आज का मैच हाथ से गया। कल हर एंट्री बोलकर लिखिए, जीत पक्की। नया दिन शुरू करने के लिए बटन दबाइए।`;
+  }
+  function tally(actual) {
+    const exp = expectedCash(), diff = Math.round(exp - actual);
+    S.pendingActual = actual;
+    if (Math.abs(diff) <= TOLERANCE) return finishDay(true, actual);
+    S.phase = 'review';
+    return diff > 0
+      ? `${diff} रुपये कम हैं। रिव्यू लेते हैं! कोई खर्चा हुआ जो लिखा नहीं? या कोई बिक्री असल में उधार थी? बोलिए, या बोलिए पता नहीं।`
+      : `${-diff} रुपये ज़्यादा हैं। रिव्यू लेते हैं! क्या किसी ने उधार चुकाया या कोई बिक्री लिखना रह गई? बोलिए, या बोलिए पता नहीं।`;
+  }
+  const runsToday = () => todays().reduce((r, e) => r + (RUNS[e.type] || 0), 0);
+
+  function respond(raw) {
+    const u = understand(raw);
+    if (S.phase === 'done') return 'आज का मैच खत्म हो चुका है। नया दिन शुरू करने के लिए बटन दबाइए।';
+
+    if (u.intent === 'askAll') {
+      const due = khata().filter(c => c.balance > 0).sort((a, b) => b.balance - a.balance);
+      if (!due.length) return 'किसी का कुछ बाकी नहीं है।';
+      return 'बाकी: ' + due.slice(0, 5).map(c => `${c.name} ${c.balance}`).join(', ') + '।';
+    }
+    if (u.intent === 'askOne') {
+      const c = khata().find(c => c.name.toLowerCase() === u.name.toLowerCase());
+      return c ? `${c.name} का ${Math.max(c.balance, 0)} रुपये बाकी है।` : `${u.name} का कोई खाता नहीं मिला।`;
+    }
+    if (u.intent === 'undo') {
+      const last = todays().pop();
+      if (!last) return 'हटाने को कोई एंट्री नहीं है।';
+      S.entries.splice(S.entries.lastIndexOf(last), 1);
+      return `ठीक है, ${last.amount} रुपये वाली पिछली एंट्री हटा दी।`;
+    }
+
+    if (S.phase === 'tally') {
+      if (u.intent === 'number' || u.intent === 'entry' || u.intent === 'opening') return tally(u.amount);
+      return `गल्ले में ${expectedCash()} रुपये होने चाहिए। गिनकर सिर्फ़ रकम बोलिए।`;
+    }
+    if (S.phase === 'review') {
+      if (u.intent === 'giveup') return finishDay(false, S.pendingActual);
+      if (u.intent === 'needName') return 'किसको उधार दिया? नाम के साथ बोलिए।';
+      if (u.intent !== 'entry') return 'समझ नहीं आया। जैसे बोलिए: सुनीता को 150 का उधार। या बोलिए पता नहीं।';
+      // Udhaar never touches the drawer. If cash is short and the shopkeeper names an udhaar,
+      // a sale logged as cash was really given on credit, so take that cash back out of the expected total.
+      if (u.type === 'udhaar' && expectedCash() - S.pendingActual > TOLERANCE)
+        S.entries.push({ day: S.day, type: 'correction', amount: u.amount, name: null, at: Date.now(), note: 'नकद नहीं, उधार थी' });
+      addEntry(u);
+      const left = Math.round(expectedCash() - S.pendingActual);
+      if (Math.abs(left) <= TOLERANCE) return 'रिव्यू सफल, नॉट आउट! ' + finishDay(true, S.pendingActual);
+      return `लिख लिया। अब भी ${Math.abs(left)} रुपये ${left > 0 ? 'कम' : 'ज़्यादा'} हैं। और कुछ याद है? या बोलिए पता नहीं।`;
+    }
+
+    // phase: play
+    if (u.intent === 'close') {
+      S.phase = 'tally';
+      return `आखिरी ओवर! गल्ले में ${expectedCash()} रुपये होने चाहिए। गिनकर बताइए कितने हैं।`;
+    }
+    if (u.intent === 'opening') { S.opening = u.amount; return `ठीक है, गल्ले में शुरुआत ${u.amount} रुपये से।`; }
+    if (u.intent === 'needName') return 'किसको उधार दिया? नाम के साथ दोबारा बोलिए।';
+    if (u.intent === 'entry') { addEntry(u); return entryLine(u); }
+    if (u.intent === 'giveup') return 'कोई बात नहीं। अगली एंट्री बोलिए।';
+    return 'समझ नहीं आया। जैसे बोलिए: रमेश को 200 का उधार, या 500 की बिक्री, या गल्ला बंद।';
+  }
+
+  // ---------- speaking ----------
+  let hiVoice = null, speaking = false;
+  const pickVoice = () => { hiVoice = (speechSynthesis.getVoices() || []).find(v => v.lang && v.lang.toLowerCase().startsWith('hi')) || null; };
+  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function speak(text) {
+    $('say').textContent = text;
+    if (!('speechSynthesis' in window)) return Promise.resolve();
+    return new Promise(done => {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'hi-IN'; if (hiVoice) u.voice = hiVoice; u.rate = 1.02;
+      let finished = false;
+      const end = () => { if (finished) return; finished = true; speaking = false; done(); };
+      u.onend = end; u.onerror = end;
+      setTimeout(end, Math.max(3000, text.length * 110)); // some browsers never fire onend
+      speaking = true; pauseListening();
+      speechSynthesis.speak(u);
+    }).then(resumeListening);
+  }
+
+  // ---------- listening ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, micOn = false;
+  function buildRec() {
+    rec = new SR();
+    rec.lang = $('lang').value; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = ev => {
+      let finalText = '', interim = '';
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        (ev.results[i].isFinal ? (finalText += ev.results[i][0].transcript) : (interim += ev.results[i][0].transcript));
+      }
+      if (interim) $('heard').textContent = 'Sun raha hoon: ' + interim;
+      if (finalText.trim()) handle(finalText.trim());
+    };
+    rec.onerror = ev => {
+      if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+        setMic(false); $('micNote').textContent = 'Mic ki ijaazat nahi mili. Browser mein mic allow karein, ya neeche type karein.';
+      }
+    };
+    rec.onend = () => { if (micOn && !speaking) try { rec.start(); } catch {} };
+  }
+  function pauseListening() { if (rec && micOn) try { rec.abort(); } catch {} }
+  function resumeListening() { if (rec && micOn) try { rec.start(); } catch {} }
+  function setMic(on) {
+    micOn = on;
+    $('mic').classList.toggle('on', on); $('mic').setAttribute('aria-pressed', on);
+    $('mic').textContent = on ? '■ Ruko' : '🎙 Bolo';
+    if (on) { buildRec(); try { rec.start(); } catch {} } else if (rec) { try { rec.abort(); } catch {} }
+  }
+  if (SR) {
+    $('mic').onclick = () => setMic(!micOn);
+    $('micNote').textContent = 'Dabao aur bolte raho. Phone counter par rakha rahe.';
+  } else {
+    $('mic').disabled = true; $('mic').style.opacity = .45;
+    $('micNote').textContent = 'Is browser mein awaaz sunna uplabdh nahi. Chrome mein kholein, ya neeche type karein.';
+  }
+  $('lang').onchange = () => { if (micOn) { setMic(false); setMic(true); } };
+
+  // ---------- wiring + render ----------
+  function handle(text) {
+    $('heard').textContent = 'Aapne kaha: ' + text;
+    const reply = respond(text);
+    save(); render();
+    return speak(reply);
+  }
+  const LABEL = { udhaar: 'Udhaar', payment: 'Wapas mila', sale: 'Bikri', expense: 'Kharcha', correction: 'Sudhaar' };
+  function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function render() {
+    $('runs').textContent = runsToday();
+    $('streak').textContent = streak();
+    const b = bahi(); $('bahi').textContent = b === null ? '–' : b;
+    $('dayLabel').textContent = `Din ${S.day} · Galla mein hona chahiye ${rupee(expectedCash())}`;
+    const series = $('series'); series.replaceChildren();
+    S.results.slice(-10).forEach(r => series.append(el('span', 'dot ' + (r.win ? 'W' : 'L'), r.win ? 'W' : 'L')));
+
+    const list = $('entries'); list.replaceChildren();
+    const items = todays().slice().reverse();
+    if (!items.length) list.append(el('li', 'empty', 'Abhi koi entry nahi. Mic dabao aur pehli entry bolo.'));
+    for (const e of items) {
+      const li = el('li', 'item'), left = el('div');
+      left.append(el('span', 'tag ' + e.type, LABEL[e.type]), document.createTextNode(e.name || e.note || ''));
+      li.append(left, el('span', 'amt', rupee(e.amount)));
+      list.append(li);
+    }
+
+    const kl = $('khata'); kl.replaceChildren();
+    const cs = khata().sort((a, b) => b.balance - a.balance);
+    if (!cs.length) kl.append(el('li', 'empty', 'Jab udhaar bologe, yahan khata banega.'));
+    for (const c of cs) {
+      const li = el('li', 'item'), left = el('div');
+      left.append(el('div', null, c.name), el('div', 'sub', `Bharosa: ${c.repaid} baar chukaya`));
+      const right = el('div'); right.style.textAlign = 'right';
+      right.append(el('div', 'amt', c.balance > 0 ? rupee(c.balance) : 'Saaf ✓'));
+      if (c.balance > 0) {
+        const a = el('a', 'wa', 'WhatsApp par yaad dilao');
+        a.href = 'https://wa.me/?text=' + encodeURIComponent(`नमस्ते ${c.name} जी, दुकान का ${Math.round(c.balance)} रुपये बाकी है। जब सुविधा हो चुका दीजिए। धन्यवाद!`);
+        a.target = '_blank'; a.rel = 'noopener';
+        right.append(a);
+      }
+      li.append(left, right); kl.append(li);
+    }
+    $('newDay').hidden = S.phase !== 'done';
+  }
+
+  const SAMPLES = ['Galle mein shuru 1000', 'Ramesh ko 200 ka udhaar', '500 ki bikri', 'Sunita ne 300 diye',
+                   '50 ka kharcha', 'Ramesh ka kitna baaki', 'Galla band'];
+  SAMPLES.forEach(s => { const b = el('button', 'chip', s); b.type = 'button'; b.onclick = () => handle(s); $('chips').append(b); });
+  $('typeForm').onsubmit = ev => { ev.preventDefault(); const v = $('typed').value.trim(); if (v) { $('typed').value = ''; handle(v); } };
+  $('newDay').onclick = () => {
+    S.opening = S.pendingActual ?? expectedCash(); S.day++; S.phase = 'play'; S.pendingActual = null;
+    save(); render(); speak(`दिन ${S.day} शुरू। गल्ले में ${S.opening} रुपये हैं। पहली एंट्री बोलिए।`);
+  };
+  $('reset').onclick = () => { if (confirm('Saara hisaab mita dein?')) { S = fresh(); save(); render(); $('say').textContent = 'नया खाता तैयार है।'; } };
+
+  window.galla = { understand, respond, state: () => S }; // for testing
+  render();
+  $('say').textContent = S.phase === 'play' && !todays().length
+    ? 'नमस्ते! मैच शुरू करें। बोलिए: रमेश को 200 का उधार।' : 'आगे की एंट्री बोलिए।';
+})();
+</script>
+</body>
+</html>
